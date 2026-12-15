@@ -1,0 +1,211 @@
+---
+// RedactZero 程式化 SEO 長尾落地頁動態模板：由 SEO_PAGES 靜態生成 5 個高轉換落地頁
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { RedactionWorkbench } from '../components/workspace/RedactionWorkbench';
+import { SEO_PAGES, type SeoPageData } from '../data/seoPages';
+
+export function getStaticPaths() {
+  return SEO_PAGES.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+
+interface Props {
+  page: SeoPageData;
+}
+
+const { page } = Astro.props;
+const relatedPages = SEO_PAGES.filter((p) => p.slug !== page.slug);
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: page.faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.answer,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.metaDescription}
+  canonicalPath={`/${page.slug}`}
+  jsonLd={faqJsonLd}
+>
+  <!-- Hero 首屏與專屬焦點工作台 -->
+  <section class="border-b border-slate-200 bg-gradient-to-b from-white via-[#F8FAFC] to-[#F8FAFC] pt-8 pb-14 sm:pt-12 sm:pb-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <!-- 麵包屑導覽 -->
+      <nav aria-label="Breadcrumb" class="mb-5 flex items-center justify-center gap-2 text-xs text-slate-500">
+        <a href="/" class="hover:text-slate-900">RedactZero</a>
+        <span>/</span>
+        <span class="font-medium text-slate-700">{page.title.split(' | ')[0]}</span>
+      </nav>
+
+      <div class="mx-auto max-w-3xl text-center">
+        <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-800">
+          <span class="h-2 w-2 rounded-full bg-[#10B981]"></span>
+          <span>100% Offline in Browser · 0 Bytes Uploaded · True Text Destruction</span>
+        </div>
+
+        <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl lg:text-5xl">
+          {page.h1}
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
+          {page.heroSubtitle}
+        </p>
+      </div>
+
+      <!-- 內嵌專屬個資焦點的互動工作台 -->
+      <div class="mt-8">
+        <RedactionWorkbench client:only="react" defaultPiiFocus={page.defaultPiiFocus} />
+      </div>
+    </div>
+  </section>
+
+  <!-- 痛點解析區塊 -->
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-xs font-bold uppercase tracking-wider text-rose-600">
+          Privacy Risk Breakdown
+        </span>
+        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          {page.painPointTitle}
+        </h2>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        {
+          page.painPoints.map((point, index) => (
+            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 font-mono text-xs font-bold text-rose-700">
+                0{index + 1}
+              </span>
+              <h3 class="mt-4 text-base font-bold text-slate-900">{point.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">{point.description}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 步驟操作指南 -->
+  <section class="border-y border-slate-200 bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">
+          How It Works Offline
+        </span>
+        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          Permanent Redaction in 4 Simple Steps
+        </h2>
+      </div>
+
+      <ol class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          page.steps.map((step) => (
+            <li class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6">
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F172A] font-mono text-sm font-bold text-[#10B981]">
+                {step.stepNumber}
+              </span>
+              <h3 class="mt-4 text-base font-bold text-slate-900">{step.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">{step.description}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 3 欄競品對比表 -->
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">
+          Side-by-Side Comparison
+        </span>
+        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          Free Online Tools vs. Adobe Acrobat Pro vs. RedactZero
+        </h2>
+      </div>
+
+      <div class="mt-10 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <table class="w-full min-w-[640px] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50">
+              <th class="px-5 py-4 font-bold text-slate-900">Feature</th>
+              <th class="px-5 py-4 font-semibold text-slate-600">Free Online PDF Tools</th>
+              <th class="px-5 py-4 font-semibold text-slate-600">Adobe Acrobat Pro</th>
+              <th class="bg-[#0F172A] px-5 py-4 font-bold text-[#10B981]">RedactZero</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            {
+              page.comparisonRows.map((row) => (
+                <tr>
+                  <td class="px-5 py-4 font-semibold text-slate-900">{row.feature}</td>
+                  <td class="px-5 py-4 text-slate-600">{row.freeOnlineTools}</td>
+                  <td class="px-5 py-4 text-slate-600">{row.adobeAcrobat}</td>
+                  <td class="bg-emerald-50/60 px-5 py-4 font-semibold text-emerald-950">
+                    {row.redactZero}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ 區塊 -->
+  <section class="border-t border-slate-200 bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <h2 class="text-center text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+        Frequently Asked Questions
+      </h2>
+      <div class="mt-8 space-y-4">
+        {
+          page.faqs.map((faq) => (
+            <details class="group rounded-xl border border-slate-200 bg-[#F8FAFC] p-5">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-slate-900 sm:text-base">
+                <span>{faq.question}</span>
+                <span class="text-slate-400 transition group-open:rotate-45">+</span>
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-slate-600">{faq.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 相關工具內鏈導覽 -->
+  <section class="border-t border-slate-200 py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h2 class="text-center text-sm font-bold uppercase tracking-wider text-slate-500">
+        More 100% Offline Redaction Workflows
+      </h2>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          relatedPages.map((rel) => (
+            <a
+              href={`/${rel.slug}`}
+              class="rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-800 transition hover:border-emerald-400 hover:text-emerald-700"
+            >
+              {rel.title.split(' | ')[0]} →
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

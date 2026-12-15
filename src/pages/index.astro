@@ -1,0 +1,350 @@
+---
+// RedactZero 首頁：首屏直接內嵌離線真塗黑工作台，下方接真假塗黑原理對比、Free vs Pro 定價、5 大工具入口與 FAQ
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { RedactionWorkbench } from '../components/workspace/RedactionWorkbench';
+import { FREE_MAX_PAGES, PRICING_PLANS, SITE_CONFIG } from '../config/site';
+import { SEO_PAGES } from '../data/seoPages';
+
+const homeFaqs = [
+  {
+    question: 'Does RedactZero upload my PDF files to any server?',
+    answer:
+      'Never. 0 bytes of your PDF ever leave your device. All rendering, Auto-PII scanning, high-DPI rasterization, metadata scrubbing, and post-redaction verification execute 100% locally inside your browser. You can turn on Airplane Mode before dropping a file.',
+  },
+  {
+    question: 'Why is drawing a black box in a normal PDF editor unsafe?',
+    answer:
+      'Standard PDF viewers and annotation tools only draw an opaque shape on top of existing text. Anyone can drag their cursor, press Ctrl+A / Ctrl+C, or run a simple PDF text extractor to reveal the hidden SSN, bank account, or name underneath. RedactZero physically destroys the underlying text layer by rasterizing redacted pages into flat pixels.',
+  },
+  {
+    question: 'How does the built-in Security Audit verify zero leaks?',
+    answer:
+      'Immediately after generating your redacted PDF, RedactZero re-parses the output bytes locally, extracts every remaining text string, and inspects the PDF metadata dictionary. It confirms 0 leaked sensitive terms and verified metadata removal before you share the file.',
+  },
+  {
+    question: 'What is included in the free tier vs. the $19 Lifetime Pass?',
+    answer: `You can manually redact PDFs up to ${FREE_MAX_PAGES} pages at 150 DPI with automatic metadata removal and zero watermarks completely free. The $19 one-time Lifetime Pass unlocks unlimited pages, one-click Auto-PII Apply All, batch multi-file ZIP export, 300 DPI print resolution, full-document flatten, custom overlay labels, and downloadable JSON audit reports.`,
+  },
+  {
+    question: 'How does RedactZero compare to Adobe Acrobat Pro?',
+    answer:
+      'Adobe Acrobat Pro locks true redaction behind a $239.88/year subscription with a 1GB+ desktop installer and cloud sign-in. RedactZero runs instantly in any modern browser, works completely offline, and costs $19 once—saving you over 92% in year one alone.',
+  },
+];
+
+const softwareAppJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: SITE_CONFIG.name,
+  applicationCategory: 'SecurityApplication',
+  operatingSystem: 'Web, Windows, macOS, Linux',
+  url: SITE_CONFIG.domain,
+  description: SITE_CONFIG.defaultDescription,
+  offers: [
+    {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+      name: 'Free Tier (Up to 3 pages)',
+    },
+    {
+      '@type': 'Offer',
+      price: String(PRICING_PLANS.lifetime.price),
+      priceCurrency: PRICING_PLANS.lifetime.currency,
+      name: PRICING_PLANS.lifetime.name,
+    },
+  ],
+  featureList: [
+    '100% offline client-side PDF redaction (0 bytes uploaded)',
+    'True destructive high-DPI rasterization',
+    'Local Auto-PII detection (SSN, Credit Cards, Email, Phone)',
+    'Automatic PDF metadata removal',
+    'Post-redaction zero-leak security audit',
+  ],
+};
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeFaqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.answer,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title={SITE_CONFIG.defaultTitle}
+  description={SITE_CONFIG.defaultDescription}
+  canonicalPath="/"
+  jsonLd={[softwareAppJsonLd, faqJsonLd]}
+>
+  <!-- Hero 首屏與立即互動的工作台 -->
+  <section class="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-white via-[#F8FAFC] to-[#F8FAFC] pt-8 pb-14 sm:pt-12 sm:pb-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-800">
+          <span class="h-2 w-2 rounded-full bg-[#10B981]"></span>
+          <span>100% Browser-Local · Works Offline · Zero File Uploads</span>
+        </div>
+
+        <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl">
+          Permanently Redact PDFs Offline —{' '}
+          <span class="text-emerald-600">0 Bytes Ever Uploaded</span>
+        </h1>
+
+        <p class="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
+          Physically destroy SSNs, bank statements, and confidential text inside your browser. No fake black boxes, automatic metadata scrubbing, and a built-in zero-leak security audit.
+        </p>
+      </div>
+
+      <!-- 首屏直出互動式工作台 -->
+      <div class="mt-8">
+        <RedactionWorkbench client:only="react" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 運作原理對比：Why Fake Redaction Leaks Data -->
+  <section id="how-it-works" class="py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">
+          Security Architecture
+        </span>
+        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          Why Fake Redaction Leaks Sensitive Data
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+          Most free PDF tools and preview apps merely place a black shape over your text. The underlying characters remain searchable, copy-pasteable, and exposed in hidden PDF metadata.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-2">
+        <!-- 左卡：Fake Redaction -->
+        <div class="rounded-2xl border border-rose-200 bg-white p-6 shadow-sm sm:p-8">
+          <div class="inline-flex items-center gap-2 rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700">
+            <span>✕ Fake Black Box (Preview / Basic Editors)</span>
+          </div>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">
+            Text Still Survives Ctrl+A &amp; Copy-Paste
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Drawing a black rectangle only adds an annotation layer on top of the document. Anyone can select behind the box, delete the shape in a PDF editor, or run <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">pdftotext</code> to recover every hidden digit.
+          </p>
+          <div class="mt-5 rounded-xl border border-rose-200 bg-rose-50/60 p-4 font-mono text-xs text-rose-900">
+            <p class="font-bold uppercase tracking-wider text-rose-700">Raw PDF Text Layer (Leaked):</p>
+            <p class="mt-1.5">
+              SSN: <span class="rounded bg-black px-1 text-white">123-45-6789</span> → Ctrl+C outputs{' '}
+              <span class="underline decoration-rose-500 font-bold">"123-45-6789"</span>
+            </p>
+            <p class="mt-1 text-rose-700/80">Metadata: Author="John Doe" · Producer="Word 365"</p>
+          </div>
+        </div>
+
+        <!-- 右卡：True Destructive Redaction -->
+        <div class="rounded-2xl border-2 border-[#10B981] bg-white p-6 shadow-md sm:p-8">
+          <div class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+            <span>✓ RedactZero True Destructive Redaction</span>
+          </div>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">
+            Underlying Text Physically Destroyed &amp; Audited
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            RedactZero renders redacted pages onto an offscreen canvas at high DPI (up to 300 DPI), burns solid black blocks directly into flat pixels, rebuilds a clean PDF with zero metadata, and re-parses the output to prove 0 characters leaked.
+          </p>
+          <div class="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 font-mono text-xs text-emerald-950">
+            <p class="font-bold uppercase tracking-wider text-emerald-700">Local Security Audit Output:</p>
+            <p class="mt-1.5">
+              Text Extraction: <span class="font-bold text-emerald-700">0 Leaked Terms Verified</span>
+            </p>
+            <p class="mt-1 text-emerald-800">Metadata: Author="" · Creator="" · Producer="" (Cleared)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Free vs Pro 定價表 -->
+  <section id="pricing" class="border-y border-slate-200 bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">
+          Simple One-Time Pricing
+        </span>
+        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          Stop Paying $240/Year Just to Redact PDFs
+        </h2>
+        <p class="mt-3 text-sm text-slate-600 sm:text-base">
+          Start free with zero watermarks. Upgrade once to unlock unlimited pages, one-click Auto-PII, batch ZIP export, and 300 DPI print clarity.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+        <!-- Free -->
+        <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Free</h3>
+            <p class="mt-1 text-xs text-slate-500">Great for quick single-page forms.</p>
+            <div class="mt-4 flex items-baseline gap-1">
+              <span class="text-4xl font-extrabold text-slate-900">$0</span>
+              <span class="text-xs text-slate-500">forever</span>
+            </div>
+            <ul class="mt-6 space-y-2.5 text-sm text-slate-700">
+              <li>✓ Up to {FREE_MAX_PAGES} pages per PDF</li>
+              <li>✓ Manual drag-to-redact boxes</li>
+              <li>✓ 150 DPI true destructive output</li>
+              <li>✓ Automatic PDF metadata removal</li>
+              <li>✓ Auto-PII count &amp; location preview</li>
+              <li>✓ Zero watermarks · No signup</li>
+            </ul>
+          </div>
+          <a
+            href="#workbench"
+            class="mt-8 inline-flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+          >
+            Use Free Workbench
+          </a>
+        </div>
+
+        <!-- Lifetime Pass（主推） -->
+        <div class="relative flex flex-col justify-between rounded-2xl border-2 border-[#10B981] bg-[#0F172A] p-6 text-white shadow-xl">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold">{PRICING_PLANS.lifetime.name}</h3>
+              <span class="rounded-full bg-[#10B981] px-2.5 py-0.5 text-[11px] font-bold text-slate-950">
+                Save 92% vs Adobe
+              </span>
+            </div>
+            <p class="mt-1 text-xs text-slate-300">{PRICING_PLANS.lifetime.description}</p>
+            <div class="mt-4 flex items-baseline gap-2">
+              <span class="text-4xl font-extrabold">{PRICING_PLANS.lifetime.displayPrice}</span>
+              <span class="text-xs text-slate-300">{PRICING_PLANS.lifetime.billingPeriod}</span>
+            </div>
+            <ul class="mt-6 space-y-2.5 text-sm text-slate-200">
+              {
+                PRICING_PLANS.lifetime.features.map((feat) => (
+                  <li class="flex items-start gap-2">
+                    <span class="text-[#10B981]">✓</span>
+                    <span>{feat}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <a
+            href={PRICING_PLANS.lifetime.checkoutUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-8 inline-flex w-full items-center justify-center rounded-xl bg-[#10B981] px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
+          >
+            Get Lifetime Pass · {PRICING_PLANS.lifetime.displayPrice}
+          </a>
+        </div>
+
+        <!-- Monthly Pro -->
+        <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-900">{PRICING_PLANS.monthly.name}</h3>
+              <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                {PRICING_PLANS.monthly.badge}
+              </span>
+            </div>
+            <p class="mt-1 text-xs text-slate-500">{PRICING_PLANS.monthly.description}</p>
+            <div class="mt-4 flex items-baseline gap-2">
+              <span class="text-4xl font-extrabold text-slate-900">
+                {PRICING_PLANS.monthly.displayPrice}
+              </span>
+              <span class="text-xs text-slate-500">{PRICING_PLANS.monthly.billingPeriod}</span>
+            </div>
+            <ul class="mt-6 space-y-2.5 text-sm text-slate-700">
+              {
+                PRICING_PLANS.monthly.features.map((feat) => (
+                  <li class="flex items-start gap-2">
+                    <span class="text-[#10B981]">✓</span>
+                    <span>{feat}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <a
+            href={PRICING_PLANS.monthly.checkoutUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-8 inline-flex w-full items-center justify-center rounded-xl bg-[#0F172A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+          >
+            Start Monthly Pro · {PRICING_PLANS.monthly.displayPrice}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 個專題工具入口 -->
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">
+          Purpose-Built Offline Workflows
+        </span>
+        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          Dedicated Tools for Sensitive Document Redaction
+        </h2>
+      </div>
+
+      <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {
+          SEO_PAGES.map((page) => (
+            <a
+              href={`/${page.slug}`}
+              class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-emerald-400 hover:shadow-md"
+            >
+              <div>
+                <span class="inline-block rounded-md bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase text-slate-600">
+                  Focus: {page.defaultPiiFocus}
+                </span>
+                <h3 class="mt-3 text-base font-bold text-slate-900 group-hover:text-emerald-700">
+                  {page.title.split(' | ')[0]}
+                </h3>
+                <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                  {page.metaDescription}
+                </p>
+              </div>
+              <span class="mt-4 inline-flex items-center text-xs font-semibold text-emerald-700">
+                Open dedicated workflow →
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 常見問題 FAQ -->
+  <section class="border-t border-slate-200 bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <h2 class="text-center text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+        Frequently Asked Questions
+      </h2>
+      <div class="mt-8 space-y-4">
+        {
+          homeFaqs.map((faq) => (
+            <details class="group rounded-xl border border-slate-200 bg-[#F8FAFC] p-5">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-slate-900 sm:text-base">
+                <span>{faq.question}</span>
+                <span class="text-slate-400 transition group-open:rotate-45">+</span>
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-slate-600">{faq.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
